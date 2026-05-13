@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#6C35DE"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="BrightSteps"/>
+<meta name="description" content="BrightSteps — Learning app for children with special needs"/>
+<link rel="manifest" href="manifest.json"/>
+<!-- iOS icons injected by JS below -->
+<title>BrightSteps</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+
+<style>
+/* ═══ RESET ═══ */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;font-family:'Nunito',sans-serif;background:#0F0A1E;}
+
+:root{
+  --purple:#6C35DE;
+  --purple-light:#9B6DFF;
+  --purple-dark:#4A21B0;
+  --blue:#1D6FEB;
+  --green:#0B8E5E;
+  --gold:#F6C90E;
+  --red:#EF4444;
+  --radius:20px;
+}
+
+/* ═══ APP SHELL ═══ */
+#app{
+  height:100vh;height:100dvh;
+  display:flex;flex-direction:column;
+  max-width:430px;margin:0 auto;
+  position:relative;overflow:hidden;
+}
+
+/* ═══ GLOBAL ANIMATIONS ═══ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+@keyframes pop{0%{transform:scale(0.8);}60%{transform:scale(1.1);}100%{transform:scale(1);}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+@keyframes shimmer{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
+@keyframes starFloat{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(-120px) scale(0);opacity:0;}}
+@keyframes confettiFall{0%{transform:translateY(-10px) rotate(0deg);opacity:1;}100%{transform:translateY(120vh) rotate(720deg);opacity:0;}}
+@keyframes bounce{0%,100%{transform:translateY(0);}40%{transform:translateY(-10px);}70%{transform:translateY(-4px);}}
+@keyframes glow{0%,100%{box-shadow:0 0 12px rgba(108,53,222,.4);}50%{box-shadow:0 0 28px rgba(108,53,222,.8);}}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:none;opacity:1;}}
+@keyframes slideOut{from{transform:none;opacity:1;}to{transform:translateX(-60px);opacity:0;}}
+@keyframes heartbeat{0%,100%{transform:scale(1);}14%{transform:scale(1.3);}28%{transform:scale(1);}42%{transform:scale(1.2);}70%{transform:scale(1);}}
+
+/* ═══ SPLASH / ROLE SCREEN ═══ */
+#role-screen{
+  position:absolute;inset:0;z-index:100;
+  background:radial-gradient(ellipse at 30% 20%,#3A1A8A 0%,#1A0A4E 40%,#0F0A1E 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 24px;gap:28px;
+  transition:opacity .5s ease, transform .5s ease;
+  overflow:hidden;
+}
+#role-screen::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1.5' fill='rgba(255,255,255,0.06)'/%3E%3C/svg%3E");
+  animation:spin 80s linear infinite;
+}
+#role-screen.hidden{opacity:0;transform:scale(1.06);pointer-events:none;}
+
+.splash-orb{
+  width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#B57BFF,#6C35DE 50%,#3A1A8A);
+  display:flex;align-items:center;justify-content:center;
+  font-size:72px;
+  box-shadow:0 0 60px rgba(108,53,222,.6),0 0 120px rgba(108,53,222,.2);
+  animation:pulse 3s ease-in-out infinite, glow 3s ease-in-out infinite;
+  position:relative;z-index:1;
+}
+.splash-title{
+  font-family:'Fredoka One',cursive;
+  font-size:38px;color:#fff;
+  letter-spacing:1px;text-align:center;
+  position:relative;z-index:1;
+  text-shadow:0 2px 20px rgba(108,53,222,.8);
+}
+.splash-title span{color:#F6C90E;}
+.splash-tagline{
+  font-size:13px;color:rgba(255,255,255,.55);
+  text-align:center;margin-top:-18px;
+  position:relative;z-index:1;
+}
+
+.role-cards{display:flex;flex-direction:column;gap:12px;width:100%;position:relative;z-index:1;}
+.role-card{
+  background:rgba(255,255,255,.07);
+  border:1.5px solid rgba(255,255,255,.15);
+  border-radius:22px;padding:16px 18px;
+  display:flex;align-items:center;gap:14px;
+  cursor:pointer;
+  transition:transform .2s, background .2s, border-color .2s;
+  backdrop-filter:blur(8px);
+  animation:fadeUp .5s ease both;
+}
+.role-card:nth-child(1){animation-delay:.1s;}
+.role-card:nth-child(2){animation-delay:.2s;}
+.role-card:nth-child(3){animation-delay:.3s;}
+.role-card:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);}
+.role-card:active{transform:scale(.96);}
+.role-card-icon-wrap{
+  width:52px;height:52px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;flex-shrink:0;
+}
+.role-card-title{font-family:'Fredoka One',cursive;font-size:17px;color:#fff;}
+.role-card-sub{font-size:11px;color:rgba(255,255,255,.55);margin-top:2px;}
+.role-card-arrow{
+  margin-left:auto;width:30px;height:30px;
+  background:rgba(255,255,255,.12);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:rgba(255,255,255,.6);flex-shrink:0;
+}
+
+/* ═══ SCREEN WRAPPER ═══ */
+.screen{
+  display:none;flex-direction:column;height:100%;
+  animation:fadeUp .3s ease;
+}
+.screen.active{display:flex;}
+.screen-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.screen-body::-webkit-scrollbar{display:none;}
+
+/* ═══ BACK BUTTON ═══ */
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:'Fredoka One',cursive;font-size:13px;
+  color:rgba(255,255,255,.8);cursor:pointer;
+  padding:10px 0 4px;transition:opacity .15s;
+}
+.back-btn:active{opacity:.6;}
+
+/* ═══ BOTTOM NAV ═══ */
+.bottom-nav{
+  display:flex;justify-content:space-around;
+  border-top:1px solid rgba(0,0,0,.1);
+  padding:8px 0;
+  padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));
+  background:#fff;flex-shrink:0;
+}
+.nav-tab{
+  display:flex;flex-direction:column;align-items:center;
+  font-size:9.5px;font-weight:800;color:#9CA3AF;
+  cursor:pointer;padding:4px 10px;border-radius:14px;
+  transition:all .2s;gap:2px;min-width:54px;
+}
+.nav-tab.active{color:var(--nav-color);}
+.nav-tab-icon{font-size:20px;line-height:1;}
+.nav-tab:active{transform:scale(.9);}
+#screen-child{--nav-color:#6C35DE;}
+#screen-child .nav-tab.active{background:#F3EEFF;}
+#screen-parent{--nav-color:#1D6FEB;}
+#screen-parent .nav-tab.active{background:#EEF4FF;}
+#screen-caregiver{--nav-color:#0B8E5E;}
+#screen-caregiver .nav-tab.active{background:#D7F5EC;}
+
+/* ══════════════════════════════
+   CHILD SCREEN
+══════════════════════════════ */
+#screen-child{background:#FAF5FF;}
+
+.cs-header{
+  background:linear-gradient(155deg,#5B21B6 0%,#6C35DE 60%,#9B6DFF 100%);
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 20px;
+  position:relative;overflow:hidden;
+}
+.cs-header::after{
+  content:'';position:absolute;right:-20px;top:-20px;
+  width:140px;height:140px;border-radius:50%;
+  background:rgba(255,255,255,.06);
+}
+.cs-header::before{
+  content:'';position:absolute;right:40px;bottom:-30px;
+  width:90px;height:90px;border-radius:50%;
+  background:rgba(255,255,255,.04);
+}
+
+.cs-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.cs-clock{font-size:12px;color:rgba(255,255,255,.65);font-weight:700;}
+.cs-stars-badge{
+  background:rgba(255,255,255,.18);border-radius:20px;
+  padding:5px 14px;font-size:13px;color:#F6C90E;
+  font-weight:900;display:flex;align-items:center;gap:5px;
+  border:1.5px solid rgba(246,201,14,.3);
+}
+.cs-avatar-row{display:flex;align-items:center;gap:14px;}
+.cs-avatar{
+  width:62px;height:62px;border-radius:50%;
+  background:linear-gradient(135deg,#FDE68A,#F59E0B);
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;border:3px solid rgba(255,255,255,.4);
+  flex-shrink:0;animation:heartbeat 3s ease-in-out infinite;
+}
+.cs-name{font-family:'Fredoka One',cursive;font-size:22px;color:#fff;}
+.cs-subtitle{font-size:11px;color:rgba(255,255,255,.72);margin-top:2px;}
+.cs-streak{
+  background:rgba(255,255,255,.15);border-radius:12px;
+  padding:3px 10px;font-size:11px;color:#FDE68A;font-weight:800;
+  margin-top:6px;display:inline-block;
+}
+
+/* Word card */
+.cs-body{padding:14px 16px;}
+.cs-word-card{
+  background:linear-gradient(145deg,#6C35DE,#4A21B0);
+  border-radius:22px;padding:20px 16px 16px;margin-bottom:16px;
+  text-align:center;cursor:pointer;
+  box-shadow:0 8px 32px rgba(108,53,222,.35);
+  transition:transform .15s;position:relative;overflow:hidden;
+}
+.cs-word-card::before{
+  content:'';position:absolute;top:-30px;right:-20px;
+  width:100px;height:100px;border-radius:50%;
+  background:rgba(255,255,255,.06);
+}
+.cs-word-card:active{transform:scale(.97);}
+.cs-word-icon{font-size:56px;display:block;margin-bottom:8px;animation:bounce 2s ease-in-out infinite;}
+.cs-word-big{
+  font-family:'Fredoka One',cursive;font-size:34px;
+  color:#fff;letter-spacing:4px;display:block;
+}
+.cs-word-sub{font-size:11px;color:rgba(255,255,255,.65);margin-top:4px;display:block;}
+.cs-word-actions{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap;}
+.cs-speak{
+  background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.4);
+  border-radius:24px;padding:8px 18px;
+  font-family:'Fredoka One',cursive;font-size:13px;color:#fff;
+  cursor:pointer;transition:all .15s;
+}
+.cs-speak:active{transform:scale(.94);background:rgba(255,255,255,.3);}
+.cs-quiz-btn{
+  background:#F6C90E;border:none;border-radius:24px;
+  padding:8px 18px;font-family:'Fredoka One',cursive;
+  font-size:13px;color:#1A0A4E;cursor:pointer;transition:all .15s;
+}
+.cs-quiz-btn:active{transform:scale(.94);}
+
+/* Quiz overlay */
+.quiz-overlay{
+  position:absolute;inset:0;z-index:50;
+  background:linear-gradient(160deg,#2D1065,#4A21B0);
+  display:flex;flex-direction:column;padding:20px;
+  transition:opacity .3s;
+}
+.quiz-overlay.hidden{display:none;}
+.quiz-close{
+  align-self:flex-end;width:36px;height:36px;
+  background:rgba(255,255,255,.15);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:#fff;cursor:pointer;
+}
+.quiz-question{
+  text-align:center;margin:24px 0 28px;
+}
+.quiz-icon{font-size:80px;display:block;margin-bottom:12px;}
+.quiz-prompt{font-family:'Fredoka One',cursive;font-size:20px;color:#fff;}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.quiz-opt{
+  background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.2);
+  border-radius:16px;padding:14px 10px;
+  text-align:center;cursor:pointer;transition:all .2s;
+}
+.quiz-opt:active{transform:scale(.95);}
+.quiz-opt-icon{font-size:32px;display:block;}
+.quiz-opt-text{font-family:'Fredoka One',cursive;font-size:13px;color:#fff;margin-top:4px;display:block;}
+.quiz-opt.correct{background:rgba(16,185,129,.3);border-color:#10B981;animation:pop .4s ease;}
+.quiz-opt.wrong{background:rgba(239,68,68,.25);border-color:#EF4444;}
+.quiz-score{
+  text-align:center;margin-top:auto;padding-top:20px;
+  font-family:'Fredoka One',cursive;font-size:14px;
+  color:rgba(255,255,255,.7);
+}
+.quiz-score span{color:#F6C90E;}
+
+/* Section grid */
+.cs-section{font-family:'Fredoka One',cursive;font-size:14px;color:#4A21B0;margin-bottom:10px;}
+.cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.cs-card{
+  border-radius:16px;padding:13px 6px;text-align:center;
+  cursor:pointer;transition:transform .15s, box-shadow .15s;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+.cs-card:active{transform:scale(.92);}
+.cs-card:hover{transform:scale(1.04);box-shadow:0 6px 16px rgba(0,0,0,.12);}
+.cs-card-icon{font-size:28px;display:block;}
+.cs-card-lbl{font-size:10px;font-weight:800;display:block;margin-top:5px;}
+
+/* ══════════════════════════════
+   PARENT SCREEN
+══════════════════════════════ */
+#screen-parent{background:#F0F6FF;}
+
+.ps-header{
+  background:linear-gradient(150deg,#1245A8,#1D6FEB,#4EA6FF);
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 20px;
+  position:relative;overflow:hidden;
+}
+.ps-header::before{content:'';position:absolute;right:-10px;top:-20px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.06);}
+
+.ps-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.ps-greet-wrap{}
+.ps-greet{font-family:'Fredoka One',cursive;font-size:20px;color:#fff;}
+.ps-greet-sub{font-size:11px;color:rgba(255,255,255,.72);margin-top:2px;}
+.ps-bell{
+  width:38px;height:38px;background:rgba(255,255,255,.18);
+  border-radius:13px;display:flex;align-items:center;
+  justify-content:center;font-size:18px;position:relative;cursor:pointer;
+}
+.ps-dot{width:9px;height:9px;background:#EF4444;border-radius:50%;position:absolute;top:5px;right:5px;border:2px solid #1D6FEB;}
+
+.ps-child-pill{
+  background:rgba(255,255,255,.16);border-radius:16px;
+  padding:12px 14px;display:flex;align-items:center;gap:12px;
+  backdrop-filter:blur(4px);
+}
+.ps-child-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.ps-child-name{font-family:'Fredoka One',cursive;font-size:15px;color:#fff;}
+.ps-child-sub{font-size:11px;color:rgba(255,255,255,.7);margin-top:2px;}
+
+.ps-body{padding:14px 16px;}
+.ps-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px;}
+.ps-stat{
+  background:#fff;border-radius:14px;padding:14px 6px;
+  text-align:center;border:1px solid rgba(29,111,235,.1);
+  box-shadow:0 2px 10px rgba(29,111,235,.06);
+}
+.ps-stat-num{font-family:'Fredoka One',cursive;font-size:28px;display:block;}
+.ps-stat-lbl{font-size:9.5px;color:#6B7280;font-weight:800;margin-top:2px;}
+
+.ps-section{font-family:'Fredoka One',cursive;font-size:14px;color:#1245A8;margin-bottom:10px;}
+
+.ps-prog-item{
+  background:#fff;border-radius:14px;padding:12px 14px;
+  margin-bottom:10px;border:1px solid #E5EFFF;
+  box-shadow:0 2px 8px rgba(0,0,0,.03);
+}
+.ps-prog-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.ps-prog-icon{font-size:18px;}
+.ps-prog-name{font-size:12px;font-weight:800;color:#1245A8;flex:1;}
+.ps-prog-pct{font-size:12px;font-weight:900;}
+.ps-prog-bar{height:8px;background:#EEF4FF;border-radius:10px;overflow:hidden;}
+.ps-prog-fill{height:100%;border-radius:10px;transition:width 1.2s cubic-bezier(.2,.8,.2,1);}
+
+.ps-notif{
+  background:#fff;border-radius:14px;
+  border:1px solid #E5EFFF;padding:12px 14px;
+  margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.03);
+}
+.ps-notif.unread{border-left:3px solid #3B82F6;}
+.ps-notif-row{display:flex;align-items:flex-start;gap:10px;}
+.ps-notif-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.ps-notif-title{font-size:12px;font-weight:800;color:#1245A8;}
+.ps-notif-text{font-size:11px;color:#6B7280;margin-top:2px;line-height:1.5;}
+.ps-notif-time{font-size:10px;color:#9CA3AF;margin-top:4px;}
+
+/* ══════════════════════════════
+   CAREGIVER SCREEN
+══════════════════════════════ */
+#screen-caregiver{background:#EDFAF4;}
+
+.ks-header{
+  background:linear-gradient(150deg,#044033,#065F46,#0B8E5E);
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 20px;
+  position:relative;overflow:hidden;
+}
+.ks-header::before{content:'';position:absolute;right:-10px;top:-20px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.05);}
+
+.ks-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.ks-title{font-family:'Fredoka One',cursive;font-size:20px;color:#fff;}
+.ks-title-sub{font-size:11px;color:rgba(255,255,255,.7);margin-top:2px;}
+.ks-add{
+  width:38px;height:38px;background:rgba(255,255,255,.18);
+  border-radius:13px;display:flex;align-items:center;
+  justify-content:center;font-size:22px;color:#fff;cursor:pointer;
+}
+.ks-profile{
+  background:rgba(255,255,255,.15);border-radius:16px;
+  padding:12px 14px;display:flex;align-items:center;gap:12px;
+  backdrop-filter:blur(4px);
+}
+.ks-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.ks-name{font-family:'Fredoka One',cursive;font-size:15px;color:#fff;}
+.ks-role{font-size:11px;color:rgba(255,255,255,.7);margin-top:2px;}
+
+.ks-body{padding:14px 16px;}
+.ks-section{font-family:'Fredoka One',cursive;font-size:14px;color:#044033;margin-bottom:10px;}
+
+.ks-child{
+  background:#fff;border-radius:14px;padding:12px 14px;
+  margin-bottom:10px;border:1px solid #C6F0E0;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 2px 8px rgba(0,0,0,.04);cursor:pointer;
+  transition:transform .15s;
+}
+.ks-child:active{transform:scale(.98);}
+.ks-child-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.ks-child-name{font-size:13px;font-weight:800;color:#044033;}
+.ks-child-status{font-size:11px;color:#6B7280;margin-top:2px;}
+.ks-mood{padding:5px 10px;border-radius:20px;font-size:10px;font-weight:800;margin-left:auto;white-space:nowrap;flex-shrink:0;}
+
+.ks-video-box{
+  background:#fff;border:2px dashed #6EE7B7;
+  border-radius:18px;padding:22px;text-align:center;
+  margin-bottom:14px;
+}
+.ks-video-icon{font-size:44px;display:block;margin-bottom:10px;}
+.ks-video-title{font-family:'Fredoka One',cursive;font-size:15px;color:#044033;}
+.ks-video-sub{font-size:11px;color:#6B7280;margin-top:4px;line-height:1.5;}
+.ks-upload-btn{
+  background:#0B8E5E;color:#fff;border-radius:24px;
+  padding:10px 22px;font-family:'Fredoka One',cursive;
+  font-size:13px;display:inline-block;margin-top:14px;
+  cursor:pointer;transition:all .15s;
+}
+.ks-upload-btn:active{transform:scale(.95);}
+
+.ks-sent-item{
+  background:#fff;border-radius:14px;border:1px solid #C6F0E0;
+  padding:12px 14px;margin-bottom:10px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,.04);
+}
+.ks-sent-thumb{width:52px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.ks-sent-title{font-size:12px;font-weight:800;color:#044033;}
+.ks-sent-meta{font-size:10px;color:#6B7280;margin-top:2px;}
+.ks-sent-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:800;margin-top:5px;}
+
+/* ═══ INSTALL BANNER ═══ */
+#install-banner{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;
+  background:#1A0A4E;color:#fff;
+  padding:14px 20px;
+  padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:12px;z-index:999;
+  border-top:1px solid rgba(255,255,255,.12);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1);
+}
+#install-banner.hidden{transform:translateX(-50%) translateY(120%);}
+#install-banner-text{flex:1;font-size:13px;font-weight:700;}
+#install-banner-text span{display:block;font-size:11px;color:rgba(255,255,255,.55);font-weight:400;margin-top:2px;}
+#install-btn{
+  background:linear-gradient(135deg,#9B6DFF,#6C35DE);
+  color:#fff;border:none;border-radius:12px;
+  padding:9px 16px;font-family:'Fredoka One',cursive;
+  font-size:13px;cursor:pointer;white-space:nowrap;
+}
+#dismiss-btn{background:none;border:none;color:rgba(255,255,255,.35);font-size:22px;cursor:pointer;padding:4px;}
+
+/* ═══ FLOATING STARS (reward anim) ═══ */
+.float-star{
+  position:fixed;pointer-events:none;z-index:1000;
+  font-size:28px;animation:starFloat 1.2s ease-out forwards;
+}
+/* ═══ CONFETTI ═══ */
+.confetti-piece{
+  position:fixed;width:10px;height:10px;
+  border-radius:2px;pointer-events:none;z-index:1001;
+  animation:confettiFall 2s ease-in forwards;
+}
+
+/* ═══ TOAST ═══ */
+#toast{
+  position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-80px);
+  background:#1A0A4E;color:#fff;border-radius:14px;
+  padding:10px 20px;font-family:'Fredoka One',cursive;font-size:14px;
+  z-index:2000;transition:transform .3s ease;pointer-events:none;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);
+}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* Progress ring */
+.prog-ring-wrap{text-align:center;margin:16px 0;}
+.prog-ring-wrap svg{transform:rotate(-90deg);}
+.prog-ring-label{font-family:'Fredoka One',cursive;font-size:28px;color:#6C35DE;display:block;margin-top:4px;}
+.prog-ring-sub{font-size:11px;color:#9B6DFF;font-weight:700;}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast">🎉 Great job!</div>
+
+<div id="app">
+
+  <!-- ══ ROLE SELECTOR ══ -->
+  <div id="role-screen">
+    <div class="splash-orb">🌟</div>
+    <div>
+      <div class="splash-title">Bright<span>Steps</span></div>
+      <div class="splash-tagline">Who are you today?</div>
+    </div>
+    <div class="role-cards">
+      <div class="role-card" onclick="enterApp('child')">
+        <div class="role-card-icon-wrap" style="background:rgba(155,109,255,.25);">🦋</div>
+        <div>
+          <div class="role-card-title">I'm a Child</div>
+          <div class="role-card-sub">Learn, play &amp; earn stars!</div>
+        </div>
+        <div class="role-card-arrow">›</div>
+      </div>
+      <div class="role-card" onclick="enterApp('parent')">
+        <div class="role-card-icon-wrap" style="background:rgba(29,111,235,.25);">👨‍👩‍👧</div>
+        <div>
+          <div class="role-card-title">I'm a Parent</div>
+          <div class="role-card-sub">Track progress &amp; get alerts</div>
+        </div>
+        <div class="role-card-arrow">›</div>
+      </div>
+      <div class="role-card" onclick="enterApp('caregiver')">
+        <div class="role-card-icon-wrap" style="background:rgba(11,142,94,.25);">👩‍⚕️</div>
+        <div>
+          <div class="role-card-title">I'm a Caregiver</div>
+          <div class="role-card-sub">Manage children &amp; videos</div>
+        </div>
+        <div class="role-card-arrow">›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       CHILD SCREEN
+  ══════════════════════════════ -->
+  <div class="screen" id="screen-child">
+
+    <!-- QUIZ OVERLAY -->
+    <div class="quiz-overlay hidden" id="quiz-overlay">
+      <div class="quiz-close" onclick="closeQuiz()">✕</div>
+      <div class="quiz-question">
+        <span class="quiz-icon" id="quiz-icon">🍎</span>
+        <div class="quiz-prompt" id="quiz-prompt">What is this?</div>
+      </div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-score">Score: <span id="quiz-score-val">0</span> ⭐</div>
+    </div>
+
+    <div class="cs-header">
+      <div class="back-btn" onclick="goBack()">← Switch role</div>
+      <div class="cs-topbar">
+        <span class="cs-clock" id="child-clock">9:41 AM</span>
+        <span class="cs-stars-badge">⭐ <span id="star-count">0</span></span>
+      </div>
+      <div class="cs-avatar-row">
+        <div class="cs-avatar">🦋</div>
+        <div>
+          <div class="cs-name">Hello, Sara! 👋</div>
+          <div class="cs-subtitle">Tap a card to learn 🎉</div>
+          <div class="cs-streak" id="streak-badge">🔥 0 day streak</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-body">
+      <div class="cs-body">
+
+        <!-- Word Card -->
+        <div class="cs-word-card" id="word-card">
+          <span class="cs-word-icon" id="word-icon">🍎</span>
+          <span class="cs-word-big" id="word-text">A P P L E</span>
+          <span class="cs-word-sub">Tap to next word!</span>
+          <div class="cs-word-actions">
+            <span class="cs-speak" onclick="speakWord(event)">🔊 Say it!</span>
+            <span class="cs-quiz-btn" onclick="startQuiz(event)">🎯 Quiz me!</span>
+          </div>
+        </div>
+
+        <!-- Progress ring -->
+        <div class="prog-ring-wrap">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="36" fill="none" stroke="#EDE9FE" stroke-width="8"/>
+            <circle id="prog-ring-fill" cx="45" cy="45" r="36" fill="none"
+              stroke="#6C35DE" stroke-width="8"
+              stroke-dasharray="226" stroke-dashoffset="226"
+              stroke-linecap="round"
+              style="transition:stroke-dashoffset 1s ease;"/>
+          </svg>
+          <span class="prog-ring-label" id="prog-pct">0%</span>
+          <span class="prog-ring-sub" id="prog-label">Letters — 0/3</span>
+        </div>
+
+        <div class="cs-section">What do you want to learn?</div>
+        <div class="cs-grid">
+          <div class="cs-card" style="background:#DBEAFE;" onclick="setLesson('letters')">
+            <span class="cs-card-icon">🔤</span>
+            <span class="cs-card-lbl" style="color:#1D4ED8;">Letters</span>
+          </div>
+          <div class="cs-card" style="background:#FEF9C3;" onclick="setLesson('colors')">
+            <span class="cs-card-icon">🎨</span>
+            <span class="cs-card-lbl" style="color:#854D0E;">Colors</span>
+          </div>
+          <div class="cs-card" style="background:#D1FAE5;" onclick="setLesson('shapes')">
+            <span class="cs-card-icon">🔷</span>
+            <span class="cs-card-lbl" style="color:#065F46;">Shapes</span>
+          </div>
+          <div class="cs-card" style="background:#EDE9FE;" onclick="setLesson('clothes')">
+            <span class="cs-card-icon">👕</span>
+            <span class="cs-card-lbl" style="color:#5B21B6;">Clothes</span>
+          </div>
+          <div class="cs-card" style="background:#FEE2E2;" onclick="setLesson('numbers')">
+            <span class="cs-card-icon">🔢</span>
+            <span class="cs-card-lbl" style="color:#991B1B;">Numbers</span>
+          </div>
+          <div class="cs-card" style="background:#ECFDF5;" onclick="setLesson('animals')">
+            <span class="cs-card-icon">🐾</span>
+            <span class="cs-card-lbl" style="color:#14532D;">Animals</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-tab active"><span class="nav-tab-icon">🏠</span>Home</div>
+      <div class="nav-tab" onclick="setLesson('letters')"><span class="nav-tab-icon">📚</span>Lessons</div>
+      <div class="nav-tab" onclick="showStarsTab()"><span class="nav-tab-icon">⭐</span>Stars</div>
+      <div class="nav-tab" onclick="startQuiz()"><span class="nav-tab-icon">🎯</span>Quiz</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PARENT SCREEN
+  ══════════════════════════════ -->
+  <div class="screen" id="screen-parent">
+    <div class="ps-header">
+      <div class="back-btn" onclick="goBack()">← Switch role</div>
+      <div class="ps-topbar">
+        <div class="ps-greet-wrap">
+          <div class="ps-greet">Hi, Parent! 👨‍👩‍👧</div>
+          <div class="ps-greet-sub">Sara's dashboard</div>
+        </div>
+        <div class="ps-bell">🔔<div class="ps-dot"></div></div>
+      </div>
+      <div class="ps-child-pill">
+        <div class="ps-child-av" style="background:#FDE68A;">🦋</div>
+        <div>
+          <div class="ps-child-name">Sara, 7 yrs</div>
+          <div class="ps-child-sub">🟢 Active now · Letters</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-body">
+      <div class="ps-body">
+
+        <div class="ps-stats">
+          <div class="ps-stat">
+            <span class="ps-stat-num" style="color:#1D6FEB;" id="p-stat-lessons">24</span>
+            <span class="ps-stat-lbl">Lessons</span>
+          </div>
+          <div class="ps-stat">
+            <span class="ps-stat-num" style="color:#F59E0B;" id="p-stat-stars">128</span>
+            <span class="ps-stat-lbl">Stars</span>
+          </div>
+          <div class="ps-stat">
+            <span class="ps-stat-num" style="color:#10B981;" id="p-stat-streak">7</span>
+            <span class="ps-stat-lbl">Day streak</span>
+          </div>
+        </div>
+
+        <div class="ps-section">Learning progress</div>
+
+        <div class="ps-prog-item">
+          <div class="ps-prog-row">
+            <span class="ps-prog-icon">🔤</span>
+            <span class="ps-prog-name">Letters</span>
+            <span class="ps-prog-pct" style="color:#1D6FEB;">70%</span>
+          </div>
+          <div class="ps-prog-bar"><div class="ps-prog-fill" style="width:0%;background:#1D6FEB;" data-w="70"></div></div>
+        </div>
+        <div class="ps-prog-item">
+          <div class="ps-prog-row">
+            <span class="ps-prog-icon">🎨</span>
+            <span class="ps-prog-name">Colors</span>
+            <span class="ps-prog-pct" style="color:#F59E0B;">50%</span>
+          </div>
+          <div class="ps-prog-bar"><div class="ps-prog-fill" style="width:0%;background:#F59E0B;" data-w="50"></div></div>
+        </div>
+        <div class="ps-prog-item">
+          <div class="ps-prog-row">
+            <span class="ps-prog-icon">🔢</span>
+            <span class="ps-prog-name">Numbers</span>
+            <span class="ps-prog-pct" style="color:#10B981;">60%</span>
+          </div>
+          <div class="ps-prog-bar"><div class="ps-prog-fill" style="width:0%;background:#10B981;" data-w="60"></div></div>
+        </div>
+        <div class="ps-prog-item">
+          <div class="ps-prog-row">
+            <span class="ps-prog-icon">🔷</span>
+            <span class="ps-prog-name">Shapes</span>
+            <span class="ps-prog-pct" style="color:#6C35DE;">40%</span>
+          </div>
+          <div class="ps-prog-bar"><div class="ps-prog-fill" style="width:0%;background:#6C35DE;" data-w="40"></div></div>
+        </div>
+
+        <div class="ps-section" style="margin-top:6px;">Notifications</div>
+
+        <div class="ps-notif unread">
+          <div class="ps-notif-row">
+            <div class="ps-notif-icon" style="background:#DBEAFE;">📹</div>
+            <div>
+              <div class="ps-notif-title">Caregiver Nora sent a video</div>
+              <div class="ps-notif-text">"Shapes at Home" — help Sara practice shapes around the house</div>
+              <div class="ps-notif-time">2 min ago</div>
+            </div>
+          </div>
+        </div>
+        <div class="ps-notif unread">
+          <div class="ps-notif-row">
+            <div class="ps-notif-icon" style="background:#D1FAE5;">⭐</div>
+            <div>
+              <div class="ps-notif-title">Sara earned 5 new stars!</div>
+              <div class="ps-notif-text">She finished the Animals lesson with a perfect score!</div>
+              <div class="ps-notif-time">1 hr ago</div>
+            </div>
+          </div>
+        </div>
+        <div class="ps-notif">
+          <div class="ps-notif-row">
+            <div class="ps-notif-icon" style="background:#FEE2E2;">⚠️</div>
+            <div>
+              <div class="ps-notif-title">Sara needs a break</div>
+              <div class="ps-notif-text">45 min on app. Consider a 10-min outdoor break.</div>
+              <div class="ps-notif-time">3 hrs ago</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-tab active"><span class="nav-tab-icon">🏠</span>Home</div>
+      <div class="nav-tab"><span class="nav-tab-icon">📈</span>Progress</div>
+      <div class="nav-tab"><span class="nav-tab-icon">🔔</span>Alerts</div>
+      <div class="nav-tab"><span class="nav-tab-icon">⚙️</span>Settings</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       CAREGIVER SCREEN
+  ══════════════════════════════ -->
+  <div class="screen" id="screen-caregiver">
+    <div class="ks-header">
+      <div class="back-btn" onclick="goBack()">← Switch role</div>
+      <div class="ks-topbar">
+        <div>
+          <div class="ks-title">Caregiver 💚</div>
+          <div class="ks-title-sub">Nora's dashboard</div>
+        </div>
+        <div class="ks-add">+</div>
+      </div>
+      <div class="ks-profile">
+        <div class="ks-av" style="background:#D1FAE5;">👩‍⚕️</div>
+        <div>
+          <div class="ks-name">Nora Hassan</div>
+          <div class="ks-role">Special Needs Educator</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-body">
+      <div class="ks-body">
+
+        <div class="ks-section">My children</div>
+
+        <div class="ks-child">
+          <div class="ks-child-av" style="background:#FDE68A;">🦋</div>
+          <div>
+            <div class="ks-child-name">Sara, 7 yrs</div>
+            <div class="ks-child-status">🟢 Active · Letters lesson</div>
+          </div>
+          <span class="ks-mood" style="background:#D1FAE5;color:#065F46;">😊 Happy</span>
+        </div>
+        <div class="ks-child">
+          <div class="ks-child-av" style="background:#BFDBFE;">🐻</div>
+          <div>
+            <div class="ks-child-name">Adam, 9 yrs</div>
+            <div class="ks-child-status">🟣 Done · Colors lesson</div>
+          </div>
+          <span class="ks-mood" style="background:#EDE9FE;color:#5B21B6;">🌟 Great</span>
+        </div>
+        <div class="ks-child">
+          <div class="ks-child-av" style="background:#D1FAE5;">🐰</div>
+          <div>
+            <div class="ks-child-name">Lina, 6 yrs</div>
+            <div class="ks-child-status">🟡 Needs help · Shapes</div>
+          </div>
+          <span class="ks-mood" style="background:#FEF3C7;color:#92400E;">😕 Help</span>
+        </div>
+
+        <div class="ks-section" style="margin-top:6px;">Send learning video</div>
+        <div class="ks-video-box">
+          <span class="ks-video-icon">🎬</span>
+          <div class="ks-video-title">Upload a new video</div>
+          <div class="ks-video-sub">Send directly to parents for<br>home practice sessions</div>
+          <span class="ks-upload-btn">📤 Choose Video</span>
+        </div>
+
+        <div class="ks-section">Sent videos</div>
+        <div class="ks-sent-item">
+          <div class="ks-sent-thumb" style="background:#DBEAFE;">🔷</div>
+          <div>
+            <div class="ks-sent-title">Shapes Around the House</div>
+            <div class="ks-sent-meta">Sara · 3:24 min</div>
+            <span class="ks-sent-badge" style="background:#D1FAE5;color:#065F46;">✅ Delivered</span>
+          </div>
+        </div>
+        <div class="ks-sent-item">
+          <div class="ks-sent-thumb" style="background:#FEF9C3;">🐾</div>
+          <div>
+            <div class="ks-sent-title">Animals at the Zoo</div>
+            <div class="ks-sent-meta">Lina · 5:02 min</div>
+            <span class="ks-sent-badge" style="background:#FEF3C7;color:#92400E;">⏳ Sending</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-tab active"><span class="nav-tab-icon">🏠</span>Home</div>
+      <div class="nav-tab"><span class="nav-tab-icon">👧</span>Children</div>
+      <div class="nav-tab"><span class="nav-tab-icon">📹</span>Videos</div>
+      <div class="nav-tab"><span class="nav-tab-icon">📋</span>Reports</div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- INSTALL BANNER -->
+<div id="install-banner" class="hidden">
+  <span style="font-size:26px;">📲</span>
+  <div id="install-banner-text">
+    Install BrightSteps
+    <span>Add to home screen for the best experience</span>
+  </div>
+  <button id="install-btn">Install</button>
+  <button id="dismiss-btn">✕</button>
+</div>
+
+<script>
+/* ══════════════════════
+   DATA
+══════════════════════ */
+const lessons = {
+  letters: [
+    {icon:'🍎',word:'APPLE',display:'A P P L E'},
+    {icon:'🍌',word:'BANANA',display:'B A N A N A'},
+    {icon:'🐱',word:'CAT',display:'C A T'},
+    {icon:'🐶',word:'DOG',display:'D O G'},
+    {icon:'🥚',word:'EGG',display:'E G G'},
+    {icon:'🐟',word:'FISH',display:'F I S H'},
+  ],
+  colors:[
+    {icon:'❤️',word:'RED',display:'R E D'},
+    {icon:'💙',word:'BLUE',display:'B L U E'},
+    {icon:'💚',word:'GREEN',display:'G R E E N'},
+    {icon:'💛',word:'YELLOW',display:'Y E L L O W'},
+    {icon:'🟣',word:'PURPLE',display:'P U R P L E'},
+  ],
+  shapes:[
+    {icon:'🔵',word:'CIRCLE',display:'C I R C L E'},
+    {icon:'🔺',word:'TRIANGLE',display:'T R I A N G L E'},
+    {icon:'⬜',word:'SQUARE',display:'S Q U A R E'},
+    {icon:'🔷',word:'DIAMOND',display:'D I A M O N D'},
+    {icon:'⭐',word:'STAR',display:'S T A R'},
+  ],
+  clothes:[
+    {icon:'👕',word:'SHIRT',display:'S H I R T'},
+    {icon:'👖',word:'PANTS',display:'P A N T S'},
+    {icon:'👟',word:'SHOE',display:'S H O E'},
+    {icon:'🧢',word:'HAT',display:'H A T'},
+    {icon:'🧤',word:'GLOVES',display:'G L O V E S'},
+  ],
+  numbers:[
+    {icon:'1️⃣',word:'ONE',display:'O N E'},
+    {icon:'2️⃣',word:'TWO',display:'T W O'},
+    {icon:'3️⃣',word:'THREE',display:'T H R E E'},
+    {icon:'4️⃣',word:'FOUR',display:'F O U R'},
+    {icon:'5️⃣',word:'FIVE',display:'F I V E'},
+  ],
+  animals:[
+    {icon:'🐘',word:'ELEPHANT',display:'E L E P H A N T'},
+    {icon:'🦁',word:'LION',display:'L I O N'},
+    {icon:'🐬',word:'DOLPHIN',display:'D O L P H I N'},
+    {icon:'🦒',word:'GIRAFFE',display:'G I R A F F E'},
+    {icon:'🐧',word:'PENGUIN',display:'P E N G U I N'},
+  ],
+};
+
+/* ══════════════════════
+   STATE (localStorage)
+══════════════════════ */
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('bs-state')||'{}'); } catch(e){return{};}
+}
+function saveState(s){
+  try{localStorage.setItem('bs-state',JSON.stringify(s));}catch(e){}
+}
+
+let state = loadState();
+if(!state.stars) state.stars = 0;
+if(!state.streak) state.streak = 0;
+if(!state.lastDate) state.lastDate = '';
+if(!state.lessonsCompleted) state.lessonsCompleted = 0;
+if(!state.quizScore) state.quizScore = 0;
+
+// Update streak
+const today = new Date().toDateString();
+if(state.lastDate !== today){
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate()-1);
+  if(state.lastDate === yesterday.toDateString()) {
+    state.streak++;
+  } else if(state.lastDate !== today) {
+    state.streak = state.lastDate ? 1 : state.streak;
+  }
+  state.lastDate = today;
+  saveState(state);
+}
+
+let currentLessonKey = 'letters';
+let currentLesson = lessons.letters;
+let currentIdx = 0;
+
+/* ══════════════════════
+   UI UPDATES
+══════════════════════ */
+function updateStarDisplay(){
+  document.getElementById('star-count').textContent = state.stars;
+  document.getElementById('streak-badge').textContent = '🔥 '+state.streak+' day streak';
+}
+function updateProgRing(){
+  const total = currentLesson.length;
+  const done = Math.min(currentIdx, total);
+  const pct = Math.round((done/total)*100);
+  const circumference = 226;
+  const offset = circumference - (circumference * pct / 100);
+  document.getElementById('prog-ring-fill').style.strokeDashoffset = offset;
+  document.getElementById('prog-pct').textContent = pct+'%';
+  document.getElementById('prog-label').textContent = currentLessonKey.charAt(0).toUpperCase()+currentLessonKey.slice(1)+' — '+done+'/'+total;
+}
+
+/* Clock */
+function updateClock(){
+  const now = new Date();
+  let h = now.getHours(), m = now.getMinutes();
+  const ampm = h>=12?'PM':'AM';
+  h = h%12||12;
+  document.getElementById('child-clock').textContent = h+':'+(m<10?'0':'')+m+' '+ampm;
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+/* ══════════════════════
+   LESSON LOGIC
+══════════════════════ */
+function setLesson(type){
+  currentLessonKey = type;
+  currentLesson = lessons[type];
+  currentIdx = 0;
+  updateWordCard();
+  updateProgRing();
+  showToast('📚 '+type.charAt(0).toUpperCase()+type.slice(1)+' lesson started!');
+  // Highlight nav tab
+  document.querySelectorAll('#screen-child .nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#screen-child .nav-tab')[1].classList.add('active');
+}
+
+function updateWordCard(){
+  const w = currentLesson[currentIdx];
+  document.getElementById('word-icon').textContent = w.icon;
+  document.getElementById('word-text').textContent = w.display;
+  updateProgRing();
+}
+
+document.getElementById('word-card').addEventListener('click', function(e){
+  if(e.target.classList.contains('cs-speak')||e.target.classList.contains('cs-quiz-btn')) return;
+  currentIdx = (currentIdx + 1) % currentLesson.length;
+  if(currentIdx === 0){
+    state.stars += 3;
+    state.lessonsCompleted++;
+    saveState(state);
+    updateStarDisplay();
+    showFloatingStars(document.getElementById('word-card'));
+    spawnConfetti();
+    showToast('🎉 Lesson complete! +3 ⭐');
+  }
+  updateWordCard();
+});
+
+function speakWord(e){
+  if(e) e.stopPropagation();
+  const txt = currentLesson[currentIdx].word;
+  if('speechSynthesis' in window){
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.rate = 0.75; u.pitch = 1.1;
+    speechSynthesis.speak(u);
+  }
+  // vibrate
+  if(navigator.vibrate) navigator.vibrate(30);
+}
+
+function showStarsTab(){
+  showToast('⭐ You have '+state.stars+' stars! Keep going!');
+}
+
+/* ══════════════════════
+   QUIZ MODE
+══════════════════════ */
+let quizAnswer = null;
+let quizAnswered = false;
+let quizSessionScore = 0;
+
+function startQuiz(e){
+  if(e) e.stopPropagation();
+  quizSessionScore = 0;
+  document.getElementById('quiz-score-val').textContent = quizSessionScore;
+  loadQuizQuestion();
+  document.getElementById('quiz-overlay').classList.remove('hidden');
+}
+
+function closeQuiz(){
+  document.getElementById('quiz-overlay').classList.add('hidden');
+}
+
+function loadQuizQuestion(){
+  quizAnswered = false;
+  const allItems = Object.values(lessons).flat();
+  // Pick random correct answer
+  const correct = allItems[Math.floor(Math.random()*allItems.length)];
+  quizAnswer = correct.word;
+  document.getElementById('quiz-icon').textContent = correct.icon;
+  document.getElementById('quiz-prompt').textContent = 'What is this called?';
+
+  // Pick 3 wrong options from same or other lessons
+  const pool = allItems.filter(x=>x.word !== correct.word);
+  const shuffled = pool.sort(()=>Math.random()-.5).slice(0,3);
+  const options = [...shuffled, correct].sort(()=>Math.random()-.5);
+
+  const container = document.getElementById('quiz-options');
+  container.innerHTML = '';
+  options.forEach(opt=>{
+    const div = document.createElement('div');
+    div.className = 'quiz-opt';
+    div.innerHTML = `<span class="quiz-opt-icon">${opt.icon}</span><span class="quiz-opt-text">${opt.word}</span>`;
+    div.onclick = () => answerQuiz(div, opt.word);
+    container.appendChild(div);
+  });
+}
+
+function answerQuiz(el, word){
+  if(quizAnswered) return;
+  quizAnswered = true;
+  if(navigator.vibrate) navigator.vibrate(word===quizAnswer?[10,0,10]:[60]);
+  if(word === quizAnswer){
+    el.classList.add('correct');
+    quizSessionScore++;
+    state.stars += 2;
+    state.quizScore++;
+    saveState(state);
+    updateStarDisplay();
+    document.getElementById('quiz-score-val').textContent = quizSessionScore;
+    showFloatingStars(el);
+    if('speechSynthesis' in window){
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance('Correct! '+word);
+      u.rate=0.9; speechSynthesis.speak(u);
+    }
+    setTimeout(()=>{loadQuizQuestion();},1200);
+  } else {
+    el.classList.add('wrong');
+    // Show correct answer
+    document.querySelectorAll('.quiz-opt').forEach(opt=>{
+      if(opt.querySelector('.quiz-opt-text').textContent===quizAnswer){
+        opt.classList.add('correct');
+      }
+    });
+    if('speechSynthesis' in window){
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance('Try again! The answer is '+quizAnswer);
+      u.rate=0.9; speechSynthesis.speak(u);
+    }
+    setTimeout(()=>{loadQuizQuestion();},2000);
+  }
+}
+
+/* ══════════════════════
+   NAVIGATION
+══════════════════════ */
+function enterApp(role){
+  document.getElementById('role-screen').classList.add('hidden');
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+role).classList.add('active');
+  localStorage.setItem('bs-last-role',role);
+  // Animate progress bars in parent view
+  if(role==='parent'){
+    setTimeout(()=>{
+      document.querySelectorAll('.ps-prog-fill').forEach(el=>{
+        el.style.width = el.dataset.w+'%';
+      });
+    },300);
+  }
+}
+
+function goBack(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('role-screen').classList.remove('hidden');
+}
+
+// Resume last role
+const lastRole = localStorage.getItem('bs-last-role');
+if(lastRole) enterApp(lastRole);
+
+// Nav tabs
+document.querySelectorAll('.bottom-nav').forEach(nav=>{
+  nav.querySelectorAll('.nav-tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      nav.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+});
+
+/* ══════════════════════
+   REWARD ANIMATIONS
+══════════════════════ */
+function showFloatingStars(el){
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+  for(let i=0;i<5;i++){
+    setTimeout(()=>{
+      const star = document.createElement('div');
+      star.className='float-star';
+      star.textContent='⭐';
+      star.style.left=(cx + (Math.random()-0.5)*80)+'px';
+      star.style.top=cy+'px';
+      star.style.animationDelay=(Math.random()*0.3)+'s';
+      document.body.appendChild(star);
+      setTimeout(()=>star.remove(),1500);
+    },i*80);
+  }
+}
+
+function spawnConfetti(){
+  const colors=['#6C35DE','#F6C90E','#10B981','#EF4444','#3B82F6','#F59E0B','#9B6DFF'];
+  for(let i=0;i<28;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='confetti-piece';
+      el.style.cssText=`
+        left:${Math.random()*100}vw;
+        top:-10px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        animation-duration:${1.5+Math.random()*1.5}s;
+        animation-delay:${Math.random()*0.5}s;
+        border-radius:${Math.random()>.5?'50%':'2px'};
+      `;
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),3000);
+    },i*60);
+  }
+}
+
+/* ══════════════════════
+   TOAST
+══════════════════════ */
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* ══════════════════════
+   ICONS FOR iOS / GitHub Pages
+   (generates icons via Canvas — no external PNG files needed)
+══════════════════════ */
+function generateIcon(size, emoji){
+  const canvas=document.createElement('canvas');
+  canvas.width=size; canvas.height=size;
+  const ctx=canvas.getContext('2d');
+  // background gradient
+  const grd=ctx.createLinearGradient(0,0,size,size);
+  grd.addColorStop(0,'#5B21B6');
+  grd.addColorStop(1,'#9B6DFF');
+  ctx.fillStyle=grd;
+  const r=size*0.22;
+  ctx.beginPath();
+  ctx.moveTo(r,0);
+  ctx.lineTo(size-r,0);
+  ctx.quadraticCurveTo(size,0,size,r);
+  ctx.lineTo(size,size-r);
+  ctx.quadraticCurveTo(size,size,size-r,size);
+  ctx.lineTo(r,size);
+  ctx.quadraticCurveTo(0,size,0,size-r);
+  ctx.lineTo(0,r);
+  ctx.quadraticCurveTo(0,0,r,0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.font=`${size*0.55}px serif`;
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText(emoji,size/2,size/2+size*0.04);
+  return canvas.toDataURL('image/png');
+}
+
+// Inject apple-touch-icon and link[rel=icon] dynamically
+(function injectIcons(){
+  const icon192 = generateIcon(192,'🌟');
+  const icon512 = generateIcon(512,'🌟');
+  // Apple touch icon
+  const appleLink=document.querySelector('link[rel="apple-touch-icon"]');
+  if(appleLink) appleLink.href=icon192;
+  // Favicon
+  let favicon=document.querySelector('link[rel="icon"]');
+  if(!favicon){favicon=document.createElement('link');favicon.rel='icon';document.head.appendChild(favicon);}
+  favicon.href=icon192;
+  // Store as blob URLs and patch manifest
+  window._icon192=icon192;
+  window._icon512=icon512;
+})();
+
+/* ══════════════════════
+   PWA INSTALL
+══════════════════════ */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  setTimeout(()=>document.getElementById('install-banner').classList.remove('hidden'),3000);
+});
+document.getElementById('install-btn').addEventListener('click',async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const{outcome}=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  document.getElementById('install-banner').classList.add('hidden');
+});
+document.getElementById('dismiss-btn').addEventListener('click',()=>{
+  document.getElementById('install-banner').classList.add('hidden');
+});
+
+// Service worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+/* ══════════════════════
+   INIT
+══════════════════════ */
+updateStarDisplay();
+updateWordCard();
+updateProgRing();
+</script>
+</body>
+</html>
